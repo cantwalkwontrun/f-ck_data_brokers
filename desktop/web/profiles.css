@@ -1,0 +1,55 @@
+#warning {
+  color: var(--rose);
+}
+.active-profile > .row {
+  margin-bottom: var(--gap);
+}
+.active-profile {
+  border: 2px solid var(--accent);
+}
+.identity {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.identity h2 {
+  margin: 0.15rem 0;
+}
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.portrait svg {
+  width: 55%;
+}
+.portrait img,
+#account img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+#account {
+  max-width: min(100%, 18rem);
+}
+#account img {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+#account span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#identity label {
+  display: block;
+}
+#identity input {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 1rem;
+  border-color: var(--sub);
+}

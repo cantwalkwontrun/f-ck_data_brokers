@@ -1,0 +1,61 @@
+@media (max-width: 560px) {
+  .filters select {
+    flex: 1 1 100%;
+  }
+  .request-actions {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 58rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--gap);
+  }
+}
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    padding: 0;
+  }
+  nav hr {
+    border: 0;
+    border-left: 1px solid var(--line);
+    margin: 0.65rem 0.4rem;
+    flex: none;
+  }
+  nav {
+    display: flex;
+    overflow: auto;
+  }
+  nav button {
+    flex: none;
+    white-space: nowrap;
+    width: auto;
+    margin: 0;
+    padding: 0.65rem;
+  }
+  article {
+    padding: 1rem;
+  }
+  .metrics {
+    gap: 0.45rem;
+  }
+  .metric {
+    padding: 0.65rem;
+    font-size: 0.8rem;
+  }
+  .metric strong {
+    font-size: 1.45rem;
+  }
+  header {
+    gap: 0.3rem;
+  }
+  button {
+    padding: 0.55rem;
+  }
+  .record {
+    flex-wrap: wrap;
+  }
+}

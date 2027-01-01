@@ -1,0 +1,67 @@
+/* Shortcut assignment table and keyboard feedback. */
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 0.9rem;
+}
+td,
+th {
+  padding: 0.4rem 0.15rem;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+td button {
+  width: 100%;
+  padding: 0.5rem 0.15rem;
+  overflow-wrap: anywhere;
+}
+.key-status {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  padding: 0.5rem 0;
+}
+input[readonly] {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+#languages select {
+  height: clamp(7rem, 88vh - 22rem, 20rem);
+  width: 100%;
+  padding: 0;
+  border-color: var(--sub);
+}
+#languages option {
+  padding: 0.55rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#languages .row {
+  flex-wrap: wrap;
+}
+#languages p {
+  margin-top: 1rem;
+}
+
+.protection h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+.protection h2 svg {
+  color: var(--accent);
+}
+.sample-record {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  font: 1rem/1.5 ui-monospace, monospace;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.protection [role="status"] {
+  margin-block: 0.8rem;
+}

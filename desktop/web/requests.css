@@ -1,0 +1,175 @@
+/* Use the same tracks and gap for the actions and the cards beneath them. */
+.hero,
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--section);
+  margin-bottom: var(--section);
+}
+.overview-identity {
+  grid-column: 1 / -1;
+  align-self: center;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+}
+.overview-identity b {
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+.request-actions {
+  /* Together the two actions fill the Ready to send column. */
+  grid-column: 1;
+  grid-row: 2;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.request-actions button {
+  min-width: 0;
+  padding-inline: 0.5rem;
+  gap: 0.4rem;
+  overflow-wrap: anywhere;
+}
+/* Give the labels priority when each half is narrower than 11rem. */
+@container (max-width: 23rem) {
+  .request-actions button svg {
+    display: none;
+  }
+}
+.metric {
+  display: block;
+  text-align: start;
+  font-weight: 400;
+  min-width: 0;
+  background: var(--row);
+  color: var(--label);
+  overflow-wrap: anywhere;
+  border-radius: var(--panel-radius);
+  border: 1px solid var(--line);
+  padding: 0.8rem 1rem;
+  font-size: 0.92rem;
+}
+.metric strong {
+  display: block;
+  font-size: 1.9rem;
+}
+/* Spacing belongs outside the list. Clip only its outside corners and
+   draw focus inside each button so keyboard users always see the ring. */
+.list-heading,
+.filters,
+.undo {
+  margin-bottom: var(--section);
+}
+.list-heading h2 {
+  margin: 0;
+}
+.filters input[type="search"] {
+  flex: 1 1 16rem;
+  margin: 0;
+  min-width: 0;
+}
+.filters select {
+  flex: 0 1 13rem;
+  max-width: 100%;
+  border-color: var(--sub);
+}
+.records {
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  overflow: hidden;
+  margin-bottom: var(--section);
+  background: var(--card);
+}
+.records > p {
+  margin: 1rem;
+}
+.records .record:focus-visible {
+  outline-offset: -3px;
+}
+/* Keep the row tint on hover. The pill and the written status carry the
+   same meaning when high contrast collapses all fills to one surface. */
+.metric.draft,
+.record[data-stage="draft"] {
+  --row: var(--draft_bg);
+  --label: var(--draft);
+}
+.metric.sent,
+.record[data-stage="sent"] {
+  --row: var(--sent_bg);
+  --label: var(--sent);
+}
+.metric.done,
+.record[data-stage="done"] {
+  --row: var(--done_bg);
+  --label: var(--done);
+}
+.record[data-stage="rose"] {
+  --row: var(--rose_bg);
+  --label: var(--rose);
+}
+.record[data-stage] {
+  background: var(--row);
+  box-shadow: inset var(--stripe, 4px) 0 var(--label);
+}
+.record[data-stage] .pill {
+  background: var(--card);
+  color: var(--label);
+  border: 1px solid currentColor;
+}
+.record[data-stage] .badge {
+  color: var(--label);
+  background: var(--card);
+}
+.record[data-stage]:enabled:hover {
+  box-shadow: inset 0 0 0 2px var(--label);
+  color: var(--ink);
+}
+.record {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  padding: 0.95rem 0.85rem;
+  text-align: start;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+.record .badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: var(--control-radius);
+  background: var(--wash);
+  color: var(--accent);
+  font-weight: 700;
+}
+.record .pill {
+  margin-inline-start: auto;
+}
+.record:last-child {
+  border: 0;
+}
+.pill {
+  display: inline-block;
+  border-radius: 1rem;
+  padding: 0.22rem 0.7rem;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 0.82rem;
+}
+
+.privacy-link {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+}
+@media (max-width: 58rem) {
+  .privacy-link {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: stretch;
+  }
+}

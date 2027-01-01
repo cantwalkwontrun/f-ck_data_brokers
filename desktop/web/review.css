@@ -1,0 +1,28 @@
+.review summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: var(--control-height);
+}
+.review summary span {
+  display: inline-block;
+  margin-inline-start: var(--section);
+}
+.review-check {
+  display: flex;
+  gap: var(--gap);
+  flex-wrap: wrap;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-block: var(--section);
+}
+.review-check div {
+  flex: 1 1 23rem;
+}
+.review-check select {
+  flex: 0 1 10rem;
+  max-width: 100%;
+  border-color: var(--sub);
+}
+.review-check h3, .review-check p {
+  margin: 0;
+}

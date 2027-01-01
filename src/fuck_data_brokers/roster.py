@@ -428,6 +428,11 @@ def skip_brokers(state: State, text: str, undo: bool = False) -> dict[str, Any]:
         except errors.Oops:
             pass  # An unrecognised market never disables the normal skip command.
     keys = [request['broker']] if request else [key for key, b in regions.available(state).items() if regions.contains(b, want)]
+    return skip_keys(state, keys, undo)
+
+
+def skip_keys(state: State, keys: list[str], undo: bool = False) -> dict[str, Any]:
+    """Apply an exact selection without expanding names that overlap other brokers."""
     skipped = set(state.get('skip', []))
     skipped = skipped - set(keys) if undo else skipped | set(keys)
     state['skip'] = sorted(skipped)

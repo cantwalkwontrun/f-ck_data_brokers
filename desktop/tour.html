@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<!-- The preview handles both themes. Avoid a second colour conversion on this page. -->
+<meta name="darkreader-lock">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'sha256-@@MODULE_DIGEST@@'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>FDB Desktop · Interactive preview</title>
+<style>
+@@STYLES@@
+</style></head><body>
+<div class="shell">
+<aside><nav aria-label="Main"></nav></aside>
+<article><header>
+<button id="back" aria-label="Back">←</button><button id="forward" aria-label="Forward">→</button>
+<button id="collapse" aria-label="Toggle sidebar" aria-expanded="true"></button>
+<button class="push" id="find" aria-label="Search everywhere" aria-haspopup="dialog"></button>
+<button id="language" aria-label="Language and region" aria-haspopup="dialog"></button><button id="mode" aria-label="Dark mode"></button><button id="account">Profile 1</button>
+</header>
+<main><h1 aria-live="polite"></h1><div id="page"></div></main>
+<footer class="row" data-caption>Demo · Fictional data · No mail is sent<button class="push" id="reset" data-caption>Reset demo</button></footer>
+</article></div>
+<dialog id="finder" aria-labelledby="finder-title"></dialog>
+<dialog id="languages" aria-labelledby="language-title"></dialog>
+<dialog aria-labelledby="subject"><button class="push" id="close" data-caption>Close</button><h2 id="subject"></h2><div id="actions" class="row"></div><pre></pre></dialog>
+<dialog id="identity" aria-labelledby="editor-title">
+<h2 id="editor-title" data-caption>Personalise profile</h2>
+<label data-caption>Profile name (optional)<input id="nickname" autocomplete="off"></label>
+<p>Leave the name blank to use your email. This does not change your letters.</p>
+<label data-caption>Choose a sample picture (PNG or JPEG, up to 10 MB)<input type="file" id="picture" accept="image/png,image/jpeg"></label>
+<div class="row"><div class="portrait" id="thumbnail"></div><button id="remove" data-caption>Remove picture</button></div>
+<p id="warning" role="alert"></p>
+<div class="row"><button class="push" id="cancel" data-caption>Cancel</button><button class="primary" id="save" data-caption>Save</button></div>
+</dialog>
+<script type="module">
+// Only the allowlisted, fictional fields from preview.py enter this module.
+const seed=@@SAMPLE@@;
+@@BEHAVIOUR@@
+</script></body></html>

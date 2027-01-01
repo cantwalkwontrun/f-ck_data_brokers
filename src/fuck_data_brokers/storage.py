@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import errno
 import json
+import io
 import os
 import re
 import shutil
@@ -13,7 +14,7 @@ import tempfile
 import time
 from pathlib import Path
 from collections.abc import Iterator
-from typing import IO, Any, BinaryIO, NoReturn
+from typing import IO, Any, BinaryIO, NoReturn, Protocol
 
 from . import addresses, errors, pages
 from .shapes import State
@@ -58,9 +59,34 @@ def home() -> Path:
     return private_folder(Path.home() / '.fuck_data_brokers')
 
 
+class RecordProtection(Protocol):
+    """Optional desktop adapter. The independent CLI has no cryptography dependency."""
+    root: Path
+    key: bytes
+    def encode(self, path: Path, raw: bytes) -> bytes: ...
+    def decode(self, path: Path, blob: bytes) -> bytes: ...
+
+
+protection: RecordProtection | None = None
+
+
+def read_record(path: Path) -> bytes:
+    """Authenticate protected records before parsing any content."""
+    data = path.read_bytes()
+    if protection is not None:
+        return protection.decode(path, data)
+    return data
+
+
 def record_file(name: str) -> Path:
     """The state and its lock must belong to this profile. A broken link is not a fresh start."""
     path = home() / name
+    if protection is None:
+        base = path.parent
+        if base.parent.name == 'profiles':
+            base = base.parent.parent
+        if (base / 'workspace.fdb').exists() or (path.parent / 'workspace.fdb').exists():
+            raise errors.Oops('Unlock this encrypted workspace in FDB Desktop first.')
     try:
         info = path.lstat()
     except FileNotFoundError:
@@ -71,12 +97,21 @@ def record_file(name: str) -> Path:
 
 
 @contextlib.contextmanager
-def private_output(path: Path) -> Iterator[BinaryIO]:
+def private_output(path: Path, *, startup_entry: bool = False) -> Iterator[BinaryIO]:
     """Write a new private file beside its destination. Never truncate a file through an old link."""
+    codec = None if startup_entry else protection
+    if codec is not None and not path.is_relative_to(codec.root):
+        raise errors.Oops('Refusing a record outside the encrypted workspace.')
     fd, temporary = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, 'wb') as output:
-            yield output
+            # A desktop profile may write multiple chunks. Never spool plaintext to disk.
+            if codec is not None:
+                with io.BytesIO() as buffer:
+                    yield buffer
+                    output.write(codec.encode(path, buffer.getvalue()))
+            else:
+                yield output
         os.replace(temporary, path)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)
@@ -90,7 +125,7 @@ def load() -> State:
     if not file.exists():
         return {'profile': None, 'brokers': {}, 'requests': {}}
     try:
-        state = json.loads(file.read_text(encoding='utf-8'))
+        state = json.loads(read_record(file).decode('utf-8'))
     except ValueError:
         state = None
     if not isinstance(state, dict):
@@ -163,8 +198,12 @@ def save(state: State) -> None:
         fresh.write(json.dumps(state, indent=1, ensure_ascii=False).encode('utf-8'))
         fresh.flush()
         if file.exists():  # keep the state from one save earlier
-            with file.open('rb') as previous, private_output(file.with_suffix('.bak')) as backup:
-                shutil.copyfileobj(previous, backup)
+            with private_output(file.with_suffix('.bak')) as backup:
+                if protection is None:
+                    with file.open('rb') as previous:
+                        shutil.copyfileobj(previous, backup)
+                else:
+                    backup.write(read_record(file))
     pages.refresh_pages(state)
 
 

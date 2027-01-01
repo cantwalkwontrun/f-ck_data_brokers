@@ -1,0 +1,66 @@
+FDB Desktop 0.1   |   Independent preview   |   Windows x64
+
+ENCRYPTION
+Choose Use encrypted workspace before entering your profile details or from
+Settings. Keep the passphrase safe. It cannot be recovered. To copy an
+existing profile, make an encrypted backup and restore it inside the new
+workspace. This does not erase the old files. Do not send a second copy of
+a request from the restored profile. Quit FDB to end the unlocked session.
+Local reports exported for a browser are readable. File names and sizes
+remain visible. A screen timeout does not encrypt existing records.
+
+DEMO
+Open FDB Demo.exe in the application folder for a temporary sample profile.
+Use only fictional data. Mail, tools, updates and external links are blocked.
+Try Record reply on a sent request, or use Profiles > Add sample profile
+for an empty history. Profiles are numbered in creation order. The current
+one is highlighted. Use Personalise to set a local picture and display name.
+Leave the name blank to use your email address.
+Demo changes disappear on normal exit. Closing and relaunching without
+--demo returns you to the normal application.
+
+INSTALLER
+Run the MSI and open FDB Desktop from Start. It installs for your Windows account.
+The first profile shares FDB's normal local records. Extra profiles are kept
+separately under profiles/. On uninstall your personal records are retained.
+Turn off login startup and clear saved mail credentials before uninstalling.
+
+PORTABLE
+Extract the entire ZIP to a private writable folder before starting FDB Desktop.exe.
+Keep portable.flag and _internal with the executable. Profiles and settings live in
+Data beside it. Make a backup of Data before moving it or replacing the program.
+Portable mode does not remember mailbox passwords or refresh tokens. Login startup
+is disabled. Regular profiles, letters and logs are readable files. Use a protected
+drive and only run this app on computers you trust. Your browser, email client
+and operating system may retain activity independently.
+
+FIRST STEPS
+1. Set up your identity and actual region. Setup only creates local records.
+2. In Brokers, filter or exclude companies. Select one to prepare a draft.
+3. Review it in Requests. Mark sent only after you submit it. You can also
+   configure mail in Settings. Check which account is active before sending.
+4. Check inbox to classify replies. Read original messages in your mailbox or
+   preview an EML file through Record reply. FDB stores outcomes and follow-ups.
+5. Advocacy is optional. You decide which office to contact and submit letters
+   yourself. Use the official directory link if available.
+6. Tools exposes additional FDB commands. They use the same live profile.
+   Use Profiles > Edit profile to repeat the wizard. Help lists shortcuts.
+
+REVIEW AND FOLLOW-UP
+Choose Guide me through a request in Overview for a single draft. Undo exclusion
+restores the last excluded broker and its queue before another record change,
+profile change or exit. Action centre shows outstanding broker requests and
+representative letters. Representative dates are personal reminders. Refresh
+the list to recalculate dates. Reminders are optional in Settings.
+Privacy summarises local records and contact history. Settings > Test connection
+signs into the saved mailbox only after confirmation. It sends no test email.
+
+SECURITY AND UPDATES
+The installed edition supports the OS credential store. Remember is optional.
+Do not enter passwords into ordinary text fields. Use the masked prompt.
+These preview builds are unsigned. No public desktop release has been published.
+Settings links to GitHub releases. For the portable edition extract new versions
+to a new folder and move only Data after backing it up. Do not overwrite Data.
+
+See README.md and policy.md for scope, sources and privacy.
+Licences and third-party notices are in _internal/desktop/licenses.

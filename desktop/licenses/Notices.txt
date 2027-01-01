@@ -1,0 +1,8 @@
+FDB Desktop is an independent preview of f*ck_data_brokers.
+The project licence is included as LICENSE. The desktop icons were supplied for this build by its user.
+
+The Windows build uses Python 3.10 and the unmodified dynamically linked Qt 6.10.3, Shiboken6 and PySide6 6.10.3 libraries under LGPL v3. See the accompanying licence texts. You may replace these libraries with compatible modified versions and debug those modifications.
+Qt source: https://download.qt.io/archive/qt/6.10/6.10.3/submodules/
+Qt for Python source: https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.10.3-src/
+Third party notices: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+PyInstaller's bootloader uses the GPL with a special distribution exception. https://pyinstaller.org/en/stable/license.html

@@ -22,7 +22,9 @@ def configure(state: State, choice: str) -> None:
     if choice != 'auto' and not re.fullmatch('[1-9][0-9]{0,17}', choice):
         raise errors.Oops('Use setup --simplelogin auto, a numeric alias ID, or off.')
     state['simplelogin'] = {'mailbox': profile['email'], 'choice': choice}
-    print('SimpleLogin is on for send and auto --send. Set FDB_SIMPLELOGIN_API_KEY before sending. '
+    instruction = ('Enter the key when prompted.' if os.environ.get('FDB_PORTABLE') == '1'
+                   else 'Set FDB_SIMPLELOGIN_API_KEY before sending.')
+    print('SimpleLogin is on for send and auto --send. ' + instruction + ' '
           'SimpleLogin receives the broker address and relays the letter. Manual drafts still go directly to the broker.')
     if not profile.get('reply_only'):
         print('Your first mailbox is listed in the letter for lookup. Mark it reply-only in setup to leave it out.')

@@ -47,6 +47,9 @@ class RepositoryTests(FdbCase):
             if name in ('src/fuck_data_brokers/data/' + list_name for list_name in ('brokers.json', 'more_brokers.json', 'platforms.json', 'telecom.json')):
                 continue  # the companies' own published privacy contacts
             for address in set(re.findall(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', text)):
+                # The public OpenDyslexic copyright notice includes its author's support address.
+                if name == 'desktop/fonts/OFL.txt' and address == 'support@abbiecod.es':
+                    continue
                 if not allowed_mail.search(address.lower()) and address.lower() not in known_mail:
                     found.append(name + ': an email address that is not a made-up one: ' + address)
             for phone in re.findall(r'\(\d{3}\)\s?\d{3}[-. ]\d{4}|\b\d{3}[-.]\d{3}[-.]\d{4}\b', text):

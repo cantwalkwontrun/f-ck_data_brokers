@@ -37,7 +37,7 @@ def load(profile: Profile | None = None) -> MailSettings:
     if not path.exists():
         return {}
     try:
-        saved = json.loads(path.read_text(encoding='utf-8'))
+        saved = json.loads(storage.read_record(path).decode('utf-8'))
         if not isinstance(saved, dict):
             raise ValueError()
         sort = saved.get('sort')

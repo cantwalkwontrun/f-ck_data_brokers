@@ -106,6 +106,20 @@ def waiting(letter: dict[str, Any]) -> bool:
     return bool(letter['sent'] and not letter['answered'] and not letter.get('closed'))
 
 
+def due(letter: dict[str, Any]) -> bool:
+    return (waiting(letter) and len(letter['matches']) <= letter.get('reviewed', 0)
+            and clock.now() >= letter.get('remind', letter['sent'] + 30 * clock.DAY))
+
+
+def reopen(letter: dict[str, Any]) -> None:
+    notes = list(letter.get('notes', []))
+    for key, event in [('answered', 'Answer confirmed'), ('closed', 'Closed')]:
+        if letter.get(key):
+            notes.append([letter[key], event])
+    notes.append([clock.now(), 'Reopened'])
+    letter.update(closed=0, answered=0, notes=notes)
+
+
 def review(letter: dict[str, Any]) -> None:
     print('\nSubject: ' + letter['subject'] + '\n\n' + letter['body'])
     if letter.get('closed') or letter['answered']:
@@ -146,7 +160,7 @@ def record(profile: Profile, letter: dict[str, Any], before: dict[str, Any] | No
             letters[letter['ref']] = letter
         else:
             saved = letters.get(letter['ref'])
-            fields = ('sent', 'answered', 'closed', 'reviewed')
+            fields = ('sent', 'answered', 'closed', 'reviewed', 'remind', 'notes')
             if not saved or any(saved.get(field) != before.get(field) for field in fields):
                 raise errors.Oops('This letter changed in another session. Reopen it to review its status.')
             for field in fields:
