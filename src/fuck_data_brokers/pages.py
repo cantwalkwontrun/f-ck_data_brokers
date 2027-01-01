@@ -14,6 +14,9 @@ def refresh_pages(state: State) -> None:
     """A page that was written once is written again whenever what it shows changes, so it never offers a letter
     that already went out, or one with details you have since changed."""
     if state.get('profile'):
+        if (storage.home() / 'outbox' / 'advocacy.html').exists():
+            from . import advocacy_page
+            advocacy_page.write(state)
         for name, write in (('send.html', write_send_page), ('forms.html', write_forms_page), ('status.html', write_status_page)):
             if (storage.home() / 'outbox' / name).exists():
                 write(state)

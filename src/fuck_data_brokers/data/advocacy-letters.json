@@ -1,0 +1,7 @@
+{
+  "fr": ["Bonjour {office},", "J’habite à {area}. Je souhaite savoir comment les courtiers en données utilisent nos renseignements personnels.", "Quelles protections existent déjà ? Pourriez-vous soutenir un registre public et une démarche unique et gratuite pour refuser la vente de nos données ?", "Merci de votre attention,"],
+  "de": ["Guten Tag {office},", "Ich wohne in {area}. Mich beschäftigt der Handel mit personenbezogenen Daten.", "Welche Schutzmaßnahmen gibt es bereits? Würden Sie ein öffentliches Register und eine zentrale, kostenlose Möglichkeit zum Widerspruch gegen den Verkauf unserer Daten unterstützen?", "Vielen Dank und freundliche Grüße"],
+  "es": ["A la atención de {office}:", "Vivo en {area}. Me preocupa la compraventa de datos personales.", "¿Qué protecciones existen actualmente? ¿Apoyaría un registro público y un trámite único y gratuito para oponerse a la venta de datos personales?", "Gracias por su atención,"],
+  "pt": ["À atenção de {office},", "Moro em {area}. Preocupa-me a venda de dados pessoais.", "Que proteções já existem? Apoiaria um registo público e um procedimento único e gratuito para recusar a venda dos nossos dados?", "Agradeço a sua atenção,"],
+  "it": ["Alla cortese attenzione di {office},", "Vivo a {area}. Mi preoccupa la compravendita di dati personali.", "Quali tutele esistono oggi? Sosterrebbe un registro pubblico e una procedura unica e gratuita per opporsi alla vendita dei nostri dati?", "Grazie per l’attenzione,"]
+}

@@ -1,0 +1,54 @@
+name: Public advocacy data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
+permissions:
+  contents: read
+concurrency: advocacy-feed
+jobs:
+  publish:
+    if: vars.FDB_PUBLISH_ADVOCACY == 'true' && github.repository == 'gary23w/f-ck_data_brokers' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Keep the previous verified directory between weekly refreshes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view advocacy-data >/dev/null 2>&1; then
+            gh release download advocacy-data -p advocacy.json
+            gh attestation verify advocacy.json -R "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/advocacy.yml" --source-ref refs/heads/main --deny-self-hosted-runners
+            cp advocacy.json src/fuck_data_brokers/data/advocacy.json
+          fi
+      - name: Refresh public records only
+        env:
+          OPENSTATES_KEY: ${{ secrets.OPENSTATES_KEY }}
+        run: |
+          options=()
+          if [[ $(date -u +%u) == 1 || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then options+=(--weekly); fi
+          if [[ $(date -u +%d) == 01 ]]; then options+=(--audit); fi
+          python docs/advocacy-build.py "${options[@]}"
+      - run: python -m unittest tests.test_advocacy tests.test_civic tests.test_repository
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: src/fuck_data_brokers/data/advocacy.json
+      - name: Publish only the public snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view advocacy-data >/dev/null 2>&1; then
+            gh release create advocacy-data --target "$GITHUB_SHA" --title "Public advocacy data" --notes "Public directories and candidate bills. Verify with the legislature." --prerelease
+          fi
+          gh release upload advocacy-data src/fuck_data_brokers/data/advocacy.json --clobber

@@ -809,14 +809,15 @@ def inbox(state: State, password: str | None = None, connect: Callable[..., imap
     sort_notes: list[str] = [mailsort.env_problem()] if mailsort.env_problem() else []
 
     outreach = state.get('advocacy', {})
+    threads = {letter['message_id']: ref for ref, letter in outreach.items() if letter.get('message_id')}
 
     def match_header(sender, subject, ident, arrived, thread='', keep_seen=False):
         sender = addresses.sender(sender)
         if ((ident or '').strip() in seen and not keep_seen) or yours(profile, mine, sender):
             return None
-        if outreach and subject and 'adv-' in str(subject).lower():
+        if outreach and ((threads and thread) or 'adv-' in str(subject).lower()):
             # Keep even an old match out of broker handling on a shared mail domain.
-            note_text = advocacy.notice(outreach, str(subject), mailsort.digest(ident or (sender, subject, arrived)), arrived or clock.now())
+            note_text = advocacy.notice(outreach, str(subject), mailsort.digest(ident or (sender, subject, arrived)), arrived or clock.now(), thread, sender, threads)
             if note_text is not None:
                 if note_text and report is not None:
                     report.setdefault('advocacy', []).append(note_text)

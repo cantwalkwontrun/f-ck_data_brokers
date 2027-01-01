@@ -1,0 +1,27 @@
+{
+  "GB": {
+    "coverage": "comprehensive",
+    "title": "UK data protection legislation and individual rights",
+    "source": "https://www.gov.uk/data-protection",
+    "checked": "2027-01-01"
+  },
+  "US-CA": {
+    "coverage": "comprehensive",
+    "title": "California Consumer Privacy Act, exceptions and rights",
+    "source": "https://oag.ca.gov/privacy/ccpa",
+    "checked": "2027-01-01"
+  },
+  "EU": {
+    "coverage": "comprehensive",
+    "title": "General Data Protection Regulation, including territorial scope",
+    "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+    "checked": "2027-01-01"
+  },
+  "PY": {
+    "coverage": "awaiting commencement",
+    "title": "Check Law 7593/2025 article 57 and any changes before relying on it",
+    "source": "https://www.bacn.gov.py/leyes-paraguayas/12924/ley-n-7593-2025-de-proteccion-de-datos-personales-en-la-republica-del-paraguay",
+    "checked": "2027-01-01",
+    "effective": "2027-11-27"
+  }
+}

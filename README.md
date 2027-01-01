@@ -71,16 +71,14 @@ That is all. No account, no subscription, no AI required.
 
 ## Write to your representative
 
-Run `python fuck_data_brokers.py advocate` after setup, or choose **Write to my representative and track replies** under **More tools**.
+After setup, run `python fuck_data_brokers.py advocate` or choose **Write to my representative and track replies** under **More tools**.
 
-1. Press **N**. US residents can look up a state legislator through [USA.gov](https://www.usa.gov/elected-officials). District of Columbia residents can use the [Council directory](https://dccouncil.gov/councilmembers/). The [UK](https://members.parliament.uk/FindYourMP), [Canadian](https://www.ourcommons.ca/members/en) and [Australian](https://www.aph.gov.au/Senators_and_Members) directories list MPs. These sites maintain the names and contact methods. You enter your location on the site yourself.
-2. Check the office's rules for constituent correspondence. Enter the title and name, add your experience and review the draft. Use the official form or open the draft in your email app and add the verified address. Confirm once you have sent it. FDB never sends these letters or reminders for you.
-3. Press **I** to run the usual FDB mailbox check, including broker replies. With mail configured, `inbox` and scheduled `auto --inbox` also flag possible replies by the unique `adv-...` in the subject. Search your mailbox for that reference. A match could be a receipt or an impersonation. If the subject changed or you used a form, check manually.
-4. Choose a letter by number to see the original draft, record sending or confirm an answer. Dismiss an automatic receipt to keep waiting for a substantive reply. Close a draft or unanswered letter with **C** and select it again to reopen. Closed and answered letters stop generating alerts. Dates reflect when you confirmed each step. Edits made outside FDB stay in your mail app.
+1. Press **F** to find an office or **N** to enter one. Check the current office and its contact rules. US state districts and Canadian federal ridings are searchable offline. Sending a US address or UK postcode for a lookup is optional.
+2. Use **B** for sources and bill matches, **L** for language. Review the letter, send it yourself using the office's preferred channel and confirm it went. FDB never sends advocacy letters automatically.
+3. Use **I** to check your mailbox or **D** for the private dashboard. Select a letter by number to record replies, add notes or review reminders. Keep the unique subject reference for matching.
+4. **U** controls optional verified updates during existing scheduled runs. Local drafts and the bundled snapshot need no API key.
 
-The usual `status` command shows counts by stage. Use `advocate` for individual letters. The prompts for [California](https://cppa.ca.gov/data_broker_registry/), [Oregon](https://dfr.oregon.gov/business/licensing/data-broker-registry/Pages/index.aspx) and [Texas](https://www.sos.texas.gov/resource-hub/faq-library?department=Business&journey=data_brokers) ask about existing programs. Other US states share a question about whether a registry and a single opt-out exist.
-
-Letters, office names and match dates are kept in your local FDB records. The tracker does not copy reply bodies. The templates ask about existing protections without assuming a gap in the law. Other locations get a general English draft. Check local rules yourself. Directory links and wording ship with the code and need periodic review.
+See the [advocacy guide](docs/advocacy.md) for coverage, privacy, data sources, maintenance and limits.
 
 ## Use it without AI
 
@@ -281,7 +279,7 @@ A broker that refuses twice gets a final notice with seven days to act. After th
 
 ## What it will never do
 
-- Send your street address, your birthday or your ID.
+- Send your street address, your birthday or your ID to a broker. Only the optional representative lookup sends an address you enter to the US Census Geocoder.
 - Click a link in a broker's email.
 - Get past a CAPTCHA for you.
 - Write to a broker twice with the same request.

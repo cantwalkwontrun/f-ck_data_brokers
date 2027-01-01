@@ -7,7 +7,7 @@ import smtplib
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from . import addresses, advocacy, clock, cloudmail, company_groups, errors, formcheck, inbound, kinds, laws, mailsettings, mailsort, outbound, pages, person, records, regions, replies, roster, simplelogin, storage, telecom, templates
+from . import addresses, advocacy, civic, clock, cloudmail, company_groups, errors, formcheck, inbound, kinds, laws, mailsettings, mailsort, outbound, pages, person, records, regions, replies, roster, simplelogin, storage, telecom, templates
 from .shapes import Broker, Profile, Request, State
 
 
@@ -494,6 +494,10 @@ def routine(state: State, limit: int = 20, send: bool = False, read: bool = Fals
             done['notes'].extend(report.get('sort_notes') or [])
         except Exception as problem:  # whatever went wrong there, the rest of the run still happens
             done['notes'].append('Your mailbox was not read: ' + (str(problem) or type(problem).__name__)[:200])
+    done['notes'].extend(civic.check(state))
+    for letter in state.get('advocacy', {}).values():
+        if advocacy.due(letter):
+            done['notes'].append('Consider a follow-up in advocate: ' + letter['ref'])
     chased = chase(state)
     done['forms_waiting'] = len(records.forms_waiting(state))
     done['reminders_written'], done['complaints_ready'] = len(chased['reminders']), len(chased['complaints'])
