@@ -1,0 +1,117 @@
+name: Desktop preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - desktop/**
+      - src/**
+      - fdb_desktop.pyw
+      - tests/test_desktop*.py
+      - tests/test_install_desktop.py
+      - .github/workflows/desktop-preview.yml
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.10'
+          architecture: x64
+      - name: Install desktop and build tools
+        run: python -m pip install cryptography==51.0.1 PySide6-Essentials==6.10.3 pyinstaller==6.22.3 basedpyright==1.40.3 ruff==0.17.8
+      - name: Audit and test the desktop
+        shell: pwsh
+        run: |
+          python -m ruff check --select E4,E7,E9,F,I,D --config 'lint.pydocstyle.convention="pep257"' desktop fdb_desktop.pyw
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m basedpyright --project desktop/pyrightconfig.json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m unittest -v tests.test_desktop tests.test_desktop_mail tests.test_install_desktop tests.test_repository
+      - name: Build unsigned Windows previews
+        run: python desktop/package_windows.py preview
+      - name: Generate the offline browser tour
+        run: python -m desktop.preview preview/FDB-Preview.html
+        env:
+          PYTHONPATH: src
+      - name: Prepare test instructions and checksums
+        shell: pwsh
+        run: |
+          Copy-Item desktop/TESTING.md preview/
+          Get-FileHash -Algorithm SHA256 -Path preview/*.msi,preview/*.zip,preview/*.html |
+            ForEach-Object { $_.Hash.ToLowerInvariant() + '  ' + (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii preview/SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: FDB-preview-${{ github.sha }}
+          path: |
+            preview/FDB-Desktop-Setup-x64.msi
+            preview/FDB-Desktop-Portable-x64.zip
+            preview/FDB-Preview.html
+            preview/TESTING.md
+            preview/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  install:
+    name: Install desktop on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install Linux display libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon0 libopengl0 libxcb-cursor0
+      - name: Install and exercise the installed demo offscreen
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python desktop/install.py
+          if [ "$RUNNER_OS" = macOS ]; then
+            root="$HOME/Library/Application Support/FDB Desktop"
+            plutil -lint "$HOME/Applications/FDB Desktop.app/Contents/Info.plist"
+            test -x "$HOME/Applications/FDB Desktop.app/Contents/MacOS/FDB"
+          else
+            root="${XDG_DATA_HOME:-$HOME/.local/share}/fdb-desktop"
+            test -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/fdb-desktop.desktop"
+          fi
+          python -m unittest tests.test_install_desktop
+          cd "$root"
+          PYTHONPATH=src env/bin/python - <<'PY'
+          from PySide6.QtCore import QTimer
+          from PySide6.QtWidgets import QApplication
+          from desktop.app import Window
+          from desktop.demo import sandbox
+          app = QApplication([])
+          with sandbox():
+              win = Window(demo=True)
+              win.show()
+              QTimer.singleShot(500, app.quit)
+              assert app.exec() == 0
+          PY
+      - name: Bundle the source installer
+        run: git archive --format=tar.gz --prefix=FDB-Desktop/ -o FDB-Desktop.tar.gz HEAD desktop src fdb_desktop.pyw fuck_data_brokers.py LICENSE README.md policy.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: FDB-source-${{ matrix.os }}-${{ github.sha }}
+          path: FDB-Desktop.tar.gz
+          retention-days: 14
