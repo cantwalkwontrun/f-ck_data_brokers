@@ -82,5 +82,10 @@ class DesktopMailTests(unittest.TestCase):
                     with patch.dict(os.environ, settings, clear=True), ThreadPoolExecutor(1) as pool:
                         job = pool.submit(serve, listener, context, protocol == 'SMTP')
                         check_server({'email': 'fictional@example.org'}, protocol)
-                        self.assertEqual(job.result(timeout=8), [b'EHLO', b'AUTH', b'QUIT']
-                                         if protocol == 'SMTP' else [b'CAPABILITY', b'LOGIN', b'LOGOUT'])
+                        commands = job.result(timeout=8)
+                        if protocol == 'SMTP':
+                            self.assertEqual(commands, [b'EHLO', b'AUTH', b'QUIT'])
+                        else:
+                            # Some imaplib versions refresh capabilities after authentication.
+                            self.assertIn(commands, ([b'CAPABILITY', b'LOGIN', b'LOGOUT'],
+                                                     [b'CAPABILITY', b'LOGIN', b'CAPABILITY', b'LOGOUT']))
