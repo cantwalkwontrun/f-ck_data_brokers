@@ -20,7 +20,7 @@ import urllib.parse
 from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING, Any
 
-from . import addresses, clock, cloudmail, errors, formcheck, mailapi, mailsettings, mailsort, outbound, person, prompts, registry, replies
+from . import addresses, advocacy, clock, cloudmail, errors, formcheck, mailapi, mailsettings, mailsort, outbound, person, prompts, registry, replies
 from .shapes import Broker, Profile, Request, State
 
 
@@ -808,10 +808,19 @@ def inbox(state: State, password: str | None = None, connect: Callable[..., imap
     filed, filed_into = 0, sorting['parent']
     sort_notes: list[str] = [mailsort.env_problem()] if mailsort.env_problem() else []
 
+    outreach = state.get('advocacy', {})
+
     def match_header(sender, subject, ident, arrived, thread='', keep_seen=False):
         sender = addresses.sender(sender)
         if ((ident or '').strip() in seen and not keep_seen) or yours(profile, mine, sender):
             return None
+        if outreach and subject and 'adv-' in str(subject).lower():
+            # Keep even an old match out of broker handling on a shared mail domain.
+            note_text = advocacy.notice(outreach, str(subject), mailsort.digest(ident or (sender, subject, arrived)), arrived or clock.now())
+            if note_text is not None:
+                if note_text and report is not None:
+                    report.setdefault('advocacy', []).append(note_text)
+                return None
         ref = next((r for r in re.findall(r'req-[0-9a-f]{8}', str(subject).lower()) if r in sent), None)
         if ref:
             return ref, 'subject', None
@@ -932,11 +941,11 @@ def inbox(state: State, password: str | None = None, connect: Callable[..., imap
             remember(handle, key, memory.put(key, mark, ident, found, raw), inside)
 
     finished = False
-    first = min((r['sent_at'] for r in sent.values()), default=0)
+    first = min([r['sent_at'] for r in sent.values()] + [letter['created'] for letter in outreach.values() if advocacy.waiting(letter)], default=0)
     later: list[Any] = []  # mail read before, looked at again for sorting once the new replies are safe
     try:
         if settings.get('transport') in cloudmail.PROVIDERS:
-            if sent:
+            if first:
                 client = cloudmail.connect(settings, interactive)
                 if not sorting['enabled']:
                     for sender, subject, ident, arrived, thread, download, _provider_id in client.messages(first - clock.DAY):
@@ -1025,7 +1034,7 @@ def inbox(state: State, password: str | None = None, connect: Callable[..., imap
                 # One search for everything since the first letter went out, and three header lines of each; the matching is
                 # done here. Two requests to the server however many letters are out, and a message read before is not
                 # downloaded again. Nothing that came before a letter is an answer to it.
-                status, found_ids = box.search(None, 'SINCE', imap_day(first)) if sent else ('OK', [b''])
+                status, found_ids = box.search(None, 'SINCE', imap_day(first)) if first else ('OK', [b''])
                 numbers = (found_ids[0] or b'').split() if status == 'OK' and found_ids else []
                 if memory and status != 'OK':
                     memory.whole = False
